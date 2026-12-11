@@ -8,6 +8,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -23,12 +24,25 @@ jobs:
         with:
           gradle-version: '8.8'
 
-      - name: Build mod
-        run: gradle build --no-daemon
+      - name: Find project and build mod
+        shell: bash
+        run: |
+          SETTINGS_FILE="$(find . -name settings.gradle -not -path '*/.gradle/*' -print -quit)"
+
+          if [ -z "$SETTINGS_FILE" ]; then
+            echo "ERROR: settings.gradle was not found"
+            find . -maxdepth 4 -type f
+            exit 1
+          fi
+
+          PROJECT_DIR="$(dirname "$SETTINGS_FILE")"
+          echo "Building project in: $PROJECT_DIR"
+          cd "$PROJECT_DIR"
+          gradle build --no-daemon
 
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:
           name: TickClicker-JAR
-          path: 'build/libs/*.jar'
+          path: '**/build/libs/*.jar'
           if-no-files-found: error
