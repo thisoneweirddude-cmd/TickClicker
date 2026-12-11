@@ -1,0 +1,30 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.gradle.userdev' version '7.1.38'
+}
+
+version = mod_version
+group = mod_group_id
+base { archivesName = mod_id }
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+runs {
+    client { client() }
+    server { server() }
+}
+
+repositories { mavenCentral() }
+
+dependencies {
+    implementation "net.neoforged:neoforge:${neo_version}"
+}
+
+sourceSets.main.resources { srcDir 'src/generated/resources' }
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand 'file': [version: project.version]
+    }
+}
