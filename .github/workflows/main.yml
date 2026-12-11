@@ -8,6 +8,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -24,11 +25,12 @@ jobs:
           gradle-version: '8.8'
 
       - name: Build mod
+        working-directory: ./tickclicker
         run: gradle build --no-daemon
 
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:
           name: TickClicker-JAR
-          path: 'build/libs/*.jar'
+          path: 'tickclicker/build/libs/*.jar'
           if-no-files-found: error
